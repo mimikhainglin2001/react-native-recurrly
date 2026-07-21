@@ -1,26 +1,34 @@
 import ListHeading from "@/components/ListHeading";
+import CreateSubscriptionModal from "@/components/CreateSubscriptionModal";
 import SubscriptionCard from "@/components/SubscriptionCard";
 import UpcomingSubscriptionCard from "@/components/UpcomingSubscriptionCard";
 import {
   HOME_BALANCE,
-  HOME_SUBSCRIPTIONS,
-  HOME_USER,
   UPCOMING_SUBSCRIPTIONS,
 } from "@/constants/data";
 import { icons } from "@/constants/icons";
 import images from "@/constants/images";
 import "@/global.css";
 import { formatCurrency } from "@/lib/utils";
+import { useSubscriptionStore } from "@/lib/subscriptionStore";
+import { useUser } from "@clerk/expo";
+import { useRouter } from "expo-router";
 import dayjs from "dayjs";
 import { styled } from "nativewind";
 import { useState } from "react";
-import { FlatList, Image, Text, View } from "react-native";
+import { FlatList, Image, Pressable, Text, View } from "react-native";
 import { SafeAreaView as RNSafeAreaView } from "react-native-safe-area-context";
 
 const SafeAreaView = styled(RNSafeAreaView);
 export default function App() {
-  const [expandedSubscriptionId, setexpandedSubscriptionId] =
-    useState<String | null>(null);
+  const { user } = useUser();
+  const router = useRouter();
+  const [expandedSubscriptionId, setexpandedSubscriptionId] = useState<String | null>(null);
+  const [showCreateModal, setShowCreateModal] = useState(false);
+  const { subscriptions, addSubscription } = useSubscriptionStore();
+
+  const displayName = user?.firstName || user?.fullName || user?.emailAddresses[0]?.emailAddress || "User";
+
   return (
     <SafeAreaView className="flex-1 bg-background p-5">
       <FlatList
@@ -28,10 +36,12 @@ export default function App() {
           <>
             <View className="home-header">
               <View className="home-user">
-                <Image source={images.avatar} className="home-avatar" />
-                <Text className="home-user-name">{HOME_USER.name}</Text>
+                <Image source={user?.imageUrl ? { uri: user.imageUrl } : images.avatar} className="home-avatar" />
+                <Text className="home-user-name">{displayName}</Text>
               </View>
-              <Image source={icons.add} className="home-add-icon" />
+              <Pressable onPress={() => setShowCreateModal(true)}>
+                <Image source={icons.add} className="home-add-icon" />
+              </Pressable>
             </View>
             <View className="home-balance-card">
               <Text className="home-balance-label">Balance</Text>
@@ -45,7 +55,7 @@ export default function App() {
               </View>
             </View>
             <View className="mb-5">
-              <ListHeading title="Upcoming" />
+              <ListHeading title="Upcoming" onPress={() => router.push("/(tabs)/subscriptions")} />
               <FlatList
                 data={UPCOMING_SUBSCRIPTIONS}
                 renderItem={({ item }) => (
@@ -61,10 +71,10 @@ export default function App() {
                 }
               />
             </View>
-            <ListHeading title="All Subscription" />
+            <ListHeading title="All Subscription" onPress={() => router.push("/(tabs)/subscriptions")} />
           </>
         )}
-        data={HOME_SUBSCRIPTIONS}
+        data={subscriptions}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
           <SubscriptionCard
@@ -84,6 +94,11 @@ export default function App() {
           <Text className="home-empty-state">No Subscriptions yet.</Text>
         }
         contentContainerClassName="pb-20"
+      />
+      <CreateSubscriptionModal
+        visible={showCreateModal}
+        onClose={() => setShowCreateModal(false)}
+        onSubmit={(subscription) => addSubscription(subscription)}
       />
     </SafeAreaView>
   );

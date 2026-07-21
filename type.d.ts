@@ -13,6 +13,7 @@ declare global {
   }
 
   interface Subscription {
+    frequency: JsonType;
     id: string;
     icon: ImageSourcePropType;
     name: string;
