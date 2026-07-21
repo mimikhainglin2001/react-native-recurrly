@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "Recurrly",
-    "slug": "recurrly",
+    "slug": "react_native_recurrly",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icons/logo.png",
@@ -10,7 +10,10 @@
     "newArchEnabled": true,
     "ios": {
       "bundleIdentifier": "com.recurrly.reactnativerecurrly",
-      "supportsTablet": true
+      "supportsTablet": true,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "adaptiveIcon": {
